@@ -1,0 +1,92 @@
+name: Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  gitleaks:
+    name: Gitleaks – secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  npm-audit:
+    name: npm audit – JS dependency CVEs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Run npm audit
+        # Allowlist false-positives in .npm-audit-ignore (one advisory ID per
+        # line, # comments OK). npm has no native --ignore flag; we filter the
+        # JSON report and fail only on remaining high+ findings.
+        run: |
+          set -o pipefail
+          npm audit --audit-level=high --json > audit.json || true
+          python3 - <<'PY'
+          import json, os, sys
+          ignore = set()
+          path = ".npm-audit-ignore"
+          if os.path.exists(path):
+              with open(path) as f:
+                  for line in f:
+                      line = line.strip()
+                      if line and not line.startswith("#"):
+                          ignore.add(line)
+          with open("audit.json") as f:
+              data = json.load(f)
+          vulns = data.get("vulnerabilities", {}) or {}
+          bad = []
+          for name, v in vulns.items():
+              sev = v.get("severity", "")
+              if sev not in ("high", "critical"):
+                  continue
+              via_ids = []
+              for via in v.get("via", []):
+                  if isinstance(via, dict):
+                      via_ids.append(str(via.get("source") or via.get("url") or via.get("name") or ""))
+              if via_ids and all(i in ignore for i in via_ids if i):
+                  continue
+              bad.append(f"{name} ({sev}) via={via_ids}")
+          if bad:
+              print("npm audit failures (not in .npm-audit-ignore):", file=sys.stderr)
+              for b in bad:
+                  print(" -", b, file=sys.stderr)
+              sys.exit(1)
+          print("npm audit: clean (or all findings allowlisted)")
+          PY
+
+  trivy-fs:
+    name: Trivy – filesystem scan (CRITICAL+HIGH)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Trivy scan – CRITICAL+HIGH (fail on fixable)
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: fs
+          scan-ref: "."
+          severity: "CRITICAL,HIGH"
+          ignore-unfixed: true
+          exit-code: "1"
+          format: table
