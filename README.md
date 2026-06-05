@@ -21,15 +21,22 @@ The engineering goal is not just a visual dashboard. The project demonstrates AP
 - **Primary route:** `/` renders the Next.js App Router application. It must not depend on uncommitted static design files.
 - **Deep links:** `/?tab=system`, `/?tab=weather`, `/?tab=markets`, `/?tab=space`
 - **Health endpoint:** `/api/health-check` returns live dependency status for deployment smoke tests.
-- **Screenshots to add before pinning:** hero, dashboard overview, 3D Earth/space, system health, and mobile layout. Store them in `public/screenshots/` and embed them below.
 
-| Area | What to capture |
+## Screenshots
+
+Captured from a local production build (`npm run build && npm start`) with live upstream data.
+
+| Landing — 3D WebGL globe hero | Overview — live world counters |
 |---|---|
-| Hero | Globe, value proposition, CTA |
-| Overview | Live global counters and charts |
-| Space/ISS | 3D Earth and orbital data |
-| System Health | API uptime and latency panel |
-| Mobile | Responsive sidebar and tab UI |
+| ![Landing](docs/screenshots/01-landing.png) | ![Overview](docs/screenshots/02-overview.png) |
+
+| Markets — live crypto prices | Weather — multi-city forecast |
+|---|---|
+| ![Markets](docs/screenshots/03-markets.png) | ![Weather](docs/screenshots/04-weather.png) |
+
+| Space &amp; ISS — live orbital data | System Health — upstream API status |
+|---|---|
+| ![Space](docs/screenshots/05-space.png) | ![System Health](docs/screenshots/06-system.png) |
 
 ## Product features
 
@@ -178,16 +185,17 @@ Open the **System Health** tab (`/?tab=system`) or call `/api/health-check` to i
 ## Documentation
 
 - [Architecture Guide](docs/ARCHITECTURE.md)
+- [Diagrams](docs/DIAGRAMS.md) — architecture, data flow, and sequence (Mermaid)
 - [API Reference](docs/API.md)
+- [Roadmap](ROADMAP.md)
 - [Contributing Guide](CONTRIBUTING.md)
 
 ## Next production-readiness improvements
 
-- Add real screenshots/GIFs under `public/screenshots/` and embed them in the Demo section
 - Add Playwright end-to-end tests for navigation, health page, API fallback UI, and mobile layout
 - Add Lighthouse report and bundle analysis notes
 - Add a short case-study section with measurable performance and reliability outcomes
 
 ## License
 
-MIT © 2026 [Gautham Binoy](https://github.com/gauthambinoy)
+MIT © 2026 [Gautham Binoy](https://github.com/Gauthambinoy20)
