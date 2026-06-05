@@ -1,0 +1,36 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# next.js
+.next/
+out/
+
+# test coverage
+coverage/
+
+# env files
+.env.local
+.env
+.env.development.local
+.env.test.local
+.env.production.local
+
+# misc
+.DS_Store
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# vercel
+.vercel
+
+# cesium static assets (copied from node_modules at build time)
+public/cesium/
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+.claude/
